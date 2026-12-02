@@ -4,7 +4,7 @@ import { PostList, PostsSheet, topicCounts } from "@/components/PostList";
 
 export const metadata = pageMetadata(
   "탐구노트",
-  "무언가를 만들며 배운 것, AI와 일하는 법, 쉽게 풀어 쓴 IT 이야기.",
+  "은결의 탐구노트 전체 글 목록. 사이트와 게임을 만들며 배운 것, AI 도구와 일하는 법, 개발자가 아니어도 읽히게 풀어 쓴 IT 이야기를 주제별로 모았어요.",
   "/posts",
 );
 

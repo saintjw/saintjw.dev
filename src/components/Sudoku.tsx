@@ -180,7 +180,12 @@ export default function Sudoku() {
   }
 
   if (!game || board.length !== 81) {
-    return <p className="py-20 text-center text-sm text-muted">퍼즐을 준비하고 있어요…</p>;
+    // 실제 퍼즐과 비슷한 높이를 미리 잡아 두어, 퍼즐이 그려질 때 아래 내용이 밀리지 않게 한다(CLS).
+    return (
+      <p className="flex min-h-[586px] items-center justify-center text-center text-sm text-muted md:min-h-[679px]">
+        퍼즐을 준비하고 있어요…
+      </p>
+    );
   }
 
   const sel = selected;

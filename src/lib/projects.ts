@@ -43,7 +43,6 @@ export const projects: Project[] = [
       "따로 쓰는 티스토리 블로그의 글 600여 편을 API 없이 공개 RSS와 카테고리 페이지만으로 모아 주제별로 정리한 도구예요. 한 시간마다 새 글을 다시 읽어 와요.",
     url: "https://saintjw.tistory.com",
     tags: ["RSS", "ISR"],
-    posts: [{ slug: "tistory-posts-by-category", title: "API 없이 티스토리 글 600편을 카테고리별로 모은 방법" }],
   },
   {
     title: "방문자 카운터",

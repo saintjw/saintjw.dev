@@ -91,6 +91,8 @@ const siteJsonLd = {
       alternateName: "saintjw",
       url: `${SITE_URL}/about`,
       description: "호기심 가득한 개인 개발자. 어려운 IT 개념을 쉬운 말로 풀어 씁니다.",
+      // 같은 사람이 운영하는 공개 채널. 검색·AI가 같은 사람임을 확인하는 근거가 된다.
+      sameAs: ["https://saintjw.tistory.com"],
     },
   ],
 };

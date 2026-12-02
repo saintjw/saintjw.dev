@@ -5,7 +5,7 @@ import { gameTabs } from "@/lib/games";
 
 export const metadata = pageMetadata(
   "짝 맞추기",
-  "다이어리 스티커 카드를 뒤집어 같은 그림의 짝을 찾는 기억력 게임.",
+  "다이어리 스티커 카드를 뒤집어 같은 그림의 짝을 찾는 기억력 게임. 4×4와 6×4 두 크기로, 설치 없이 PC와 휴대폰 브라우저에서 바로 할 수 있어요.",
   "/games/memory-match",
 );
 
