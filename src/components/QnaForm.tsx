@@ -40,13 +40,19 @@ export default function QnaForm() {
       window.turnstile?.render(widgetRef.current, { sitekey: SITE_KEY, language: "ko" }) ?? null;
   }, [scriptReady]);
 
-  useEffect(() => {
-    if (!state) return;
-    if (state.ok) {
+  // 제출 결과가 새로 오면 입력칸을 비운다(렌더 중에 이전 결과와 비교하는 React 권장 방식).
+  const [handledState, setHandledState] = useState(state);
+  if (state !== handledState) {
+    setHandledState(state);
+    if (state?.ok) {
       setQuestion("");
       setIsPrivate(false);
     }
-    if (widgetId.current) window.turnstile?.reset(widgetId.current);
+  }
+
+  // 보안 확인 위젯은 외부 스크립트라 이펙트에서 다시 준비시킨다.
+  useEffect(() => {
+    if (state && widgetId.current) window.turnstile?.reset(widgetId.current);
   }, [state]);
 
   const checkUrl = state?.ok ? `/qna/${state.id}?k=${state.token}` : "";

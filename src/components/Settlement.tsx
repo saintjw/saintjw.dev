@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { toBlob } from "html-to-image";
+import { useIsClient } from "@/lib/useIsClient";
 
 type Kind = "income" | "expense";
 type Day = 1 | 2;
@@ -374,26 +375,34 @@ function BreakdownList({ entries, members }: { entries: Entry[]; members: Member
   );
 }
 
+// 저장해 둔 정산은 브라우저에만 있으므로, 이 화면은 브라우저에서만 그린다.
+function loadSaved(): SettlementData {
+  try {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    if (saved) return normalize(JSON.parse(saved));
+  } catch {
+    // 저장된 값이 깨졌으면 빈 상태로 시작
+  }
+  return EMPTY;
+}
+
 export default function Settlement() {
-  const [data, setData] = useState<SettlementData>(EMPTY);
-  const [loaded, setLoaded] = useState(false);
+  return useIsClient() ? (
+    <SettlementApp />
+  ) : (
+    <p className="py-20 text-center text-sm text-muted">정산 내용을 불러오고 있어요…</p>
+  );
+}
+
+function SettlementApp() {
+  const [data, setData] = useState<SettlementData>(loadSaved);
   const [memberInput, setMemberInput] = useState("");
   const [shareStatus, setShareStatus] = useState("");
   const resultRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
-    try {
-      const saved = localStorage.getItem(STORAGE_KEY);
-      if (saved) setData(normalize(JSON.parse(saved)));
-    } catch {
-      // 저장된 값이 깨졌으면 빈 상태로 시작
-    }
-    setLoaded(true);
-  }, []);
-
-  useEffect(() => {
-    if (loaded) localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
-  }, [data, loaded]);
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+  }, [data]);
 
   // 오프라인에서도 열리도록 서비스 워커 등록 (개발 서버에서는 캐시가 방해돼서 제외)
   useEffect(() => {

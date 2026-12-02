@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Leaderboard from "@/components/Leaderboard";
 import ShareButton from "@/components/ShareButton";
-import { getTopScores, submitScore, type ScoreEntry } from "@/lib/leaderboard";
+import { submitScore, useTopScores } from "@/lib/leaderboard";
 
 // 짝 맞추기: 다이어리 스티커 그림 카드를 두 장씩 뒤집어 같은 그림을 찾는다.
 
@@ -41,19 +41,26 @@ function deal(pairs: number): Card[] {
   return cards;
 }
 
+// 서버와 브라우저의 첫 화면이 같도록 처음에는 정해진 순서로 놓는다.
+// 카드가 모두 뒷면이라 순서가 보이지 않고, 첫 카드를 뒤집을 때 deal()로 섞는다.
+function faceDown(pairs: number): Card[] {
+  const picks = [...STICKERS.keys()].slice(0, pairs);
+  return [...picks, ...picks].map((sticker, id) => ({ id, sticker, matched: false }));
+}
+
 export default function MemoryMatch() {
   const [level, setLevel] = useState<Level>("easy");
-  const [cards, setCards] = useState<Card[]>([]);
+  const [cards, setCards] = useState<Card[]>(() => faceDown(LEVELS.easy.pairs));
   const [open, setOpen] = useState<number[]>([]); // 지금 뒤집힌(아직 판정 전) 카드 위치
   const [moves, setMoves] = useState(0);
   const [elapsed, setElapsed] = useState(0);
   const [started, setStarted] = useState(false);
-  const [top, setTop] = useState<ScoreEntry[]>([]);
   const lock = useRef(false);
   const boardKey = `memory-${level}-leaderboard`;
+  const top = useTopScores(boardKey);
 
   function reset(l: Level = level) {
-    setCards(deal(LEVELS[l].pairs));
+    setCards(faceDown(LEVELS[l].pairs));
     setOpen([]);
     setMoves(0);
     setElapsed(0);
@@ -61,17 +68,9 @@ export default function MemoryMatch() {
     lock.current = false;
   }
 
-  // 카드 배치는 무작위라 서버 렌더와 어긋나지 않도록 브라우저에서 처음 한 번 섞는다.
-  useEffect(() => {
-    reset("easy");
-    setTop(getTopScores("memory-easy-leaderboard"));
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
   function changeLevel(l: Level) {
     setLevel(l);
     reset(l);
-    setTop(getTopScores(`memory-${l}-leaderboard`));
   }
 
   const won = cards.length > 0 && cards.every((c) => c.matched);
@@ -85,9 +84,15 @@ export default function MemoryMatch() {
 
   function flip(pos: number) {
     if (lock.current || won) return;
-    const card = cards[pos];
+    // 첫 카드를 뒤집는 순간 판을 섞는다(그전까지는 모두 뒷면이라 순서가 드러나지 않는다).
+    let board = cards;
+    if (!started) {
+      board = deal(LEVELS[level].pairs);
+      setCards(board);
+      setStarted(true);
+    }
+    const card = board[pos];
     if (card.matched || open.includes(pos)) return;
-    if (!started) setStarted(true);
 
     const next = [...open, pos];
     setOpen(next);
@@ -96,11 +101,11 @@ export default function MemoryMatch() {
     const nextMoves = moves + 1;
     setMoves(nextMoves);
     const [a, b] = next;
-    if (cards[a].sticker === cards[b].sticker) {
-      const updated = cards.map((c, i) => (i === a || i === b ? { ...c, matched: true } : c));
+    if (board[a].sticker === board[b].sticker) {
+      const updated = board.map((c, i) => (i === a || i === b ? { ...c, matched: true } : c));
       setCards(updated);
       setOpen([]);
-      if (updated.every((c) => c.matched)) setTop(submitScore(boardKey, nextMoves, false));
+      if (updated.every((c) => c.matched)) submitScore(boardKey, nextMoves, false);
     } else {
       lock.current = true;
       setTimeout(() => {

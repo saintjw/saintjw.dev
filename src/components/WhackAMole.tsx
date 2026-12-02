@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { getTopScores, submitScore, type ScoreEntry } from "@/lib/leaderboard";
+import { submitScore, useTopScores } from "@/lib/leaderboard";
 import Leaderboard from "@/components/Leaderboard";
 import ShareButton from "@/components/ShareButton";
 
@@ -15,87 +15,83 @@ function randomHole(exclude: number | null) {
   return next;
 }
 
+// 두더지가 숨어 있는 시간과 보이는 시간(ms). 매번 조금씩 달라야 예측하기 어렵다.
+const hiddenGap = () => 150 + Math.random() * 250;
+const visibleTime = () => 550 + Math.random() * 450;
+
 export default function WhackAMole() {
   const [playing, setPlaying] = useState(false);
   const [score, setScore] = useState(0);
   const [timeLeft, setTimeLeft] = useState(DURATION);
   const [moleIndex, setMoleIndex] = useState<number | null>(null);
-  const [topScores, setTopScores] = useState<ScoreEntry[]>([]);
+  const topScores = useTopScores(LEADERBOARD_KEY);
 
-  const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const moleIndexRef = useRef<number | null>(null);
-  const spawnRef = useRef<() => void>(() => {});
-  moleIndexRef.current = moleIndex;
+  // 게임 진행은 타이머 콜백과 클릭 처리에서만 바뀐다. 최신 값은 ref로 함께 들고 다닌다.
+  const moleTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const clockRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const moleRef = useRef<number | null>(null);
+  const scoreRef = useRef(0);
+  const playingRef = useRef(false);
 
-  useEffect(() => {
-    setTopScores(getTopScores(LEADERBOARD_KEY));
-  }, []);
+  function clearTimers() {
+    if (moleTimerRef.current) clearTimeout(moleTimerRef.current);
+    if (clockRef.current) clearInterval(clockRef.current);
+    moleTimerRef.current = null;
+    clockRef.current = null;
+  }
 
-  useEffect(() => {
-    if (!playing) return;
-    const countdown = setInterval(() => {
-      setTimeLeft((t) => {
-        if (t <= 1) {
-          clearInterval(countdown);
-          setPlaying(false);
-          return 0;
-        }
-        return t - 1;
-      });
-    }, 1000);
-    return () => clearInterval(countdown);
-  }, [playing]);
+  // 화면을 떠나면 남은 타이머를 정리한다.
+  useEffect(() => clearTimers, []);
 
-  useEffect(() => {
-    if (!playing) {
-      if (timeoutRef.current) clearTimeout(timeoutRef.current);
-      setMoleIndex(null);
-      return;
-    }
+  function showMole(index: number | null) {
+    moleRef.current = index;
+    setMoleIndex(index);
+  }
 
-    function hide() {
-      setMoleIndex(null);
-      const gap = 150 + Math.random() * 250;
-      timeoutRef.current = setTimeout(spawnRef.current, gap);
-    }
+  function hideMole() {
+    showMole(null);
+    if (!playingRef.current) return;
+    moleTimerRef.current = setTimeout(spawnMole, hiddenGap());
+  }
 
-    function spawn() {
-      setMoleIndex((prev) => randomHole(prev));
-      const showDuration = 550 + Math.random() * 450;
-      timeoutRef.current = setTimeout(hide, showDuration);
-    }
+  function spawnMole() {
+    if (!playingRef.current) return;
+    showMole(randomHole(moleRef.current));
+    moleTimerRef.current = setTimeout(hideMole, visibleTime());
+  }
 
-    spawnRef.current = spawn;
-    spawn();
-    return () => {
-      if (timeoutRef.current) clearTimeout(timeoutRef.current);
-    };
-  }, [playing]);
+  function endGame() {
+    clearTimers();
+    playingRef.current = false;
+    setPlaying(false);
+    showMole(null);
+    if (scoreRef.current > 0) submitScore(LEADERBOARD_KEY, scoreRef.current, true);
+  }
 
   function startGame() {
+    clearTimers();
+    scoreRef.current = 0;
+    playingRef.current = true;
     setScore(0);
     setTimeLeft(DURATION);
     setPlaying(true);
+
+    let remaining = DURATION;
+    clockRef.current = setInterval(() => {
+      remaining -= 1;
+      setTimeLeft(remaining);
+      if (remaining <= 0) endGame();
+    }, 1000);
+    spawnMole();
   }
 
   function handleHoleClick(index: number) {
-    if (!playing || index !== moleIndexRef.current) return;
-
-    if (timeoutRef.current) clearTimeout(timeoutRef.current);
-    setScore((s) => s + 1);
-    setMoleIndex(null);
-
-    const gap = 150 + Math.random() * 250;
-    timeoutRef.current = setTimeout(spawnRef.current, gap);
+    if (!playingRef.current || index !== moleRef.current) return;
+    if (moleTimerRef.current) clearTimeout(moleTimerRef.current);
+    scoreRef.current += 1;
+    setScore(scoreRef.current);
+    hideMole();
   }
-
-  useEffect(() => {
-    if (playing) return;
-    if (score > 0) {
-      setTopScores(submitScore(LEADERBOARD_KEY, score, true));
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [playing]);
 
   return (
     <div className="flex flex-col items-center gap-6">

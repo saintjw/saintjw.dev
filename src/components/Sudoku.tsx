@@ -3,7 +3,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Leaderboard from "@/components/Leaderboard";
 import ShareButton from "@/components/ShareButton";
-import { getTopScores, submitScore, type ScoreEntry } from "@/lib/leaderboard";
+import { submitScore, useTopScores } from "@/lib/leaderboard";
+import { useIsClient } from "@/lib/useIsClient";
 import {
   DIFFICULTY_LABEL,
   PEERS,
@@ -43,8 +44,22 @@ function save(key: string, data: Saved) {
   } catch {}
 }
 
+// 실제 퍼즐과 비슷한 높이를 미리 잡아 두어, 퍼즐이 그려질 때 아래 내용이 밀리지 않게 한다(CLS).
+function Preparing() {
+  return (
+    <p className="flex min-h-[586px] items-center justify-center text-center text-sm text-muted md:min-h-[679px]">
+      퍼즐을 준비하고 있어요…
+    </p>
+  );
+}
+
+// 오늘 날짜와 저장된 진행 상황은 브라우저에만 있으므로, 퍼즐은 브라우저에서만 그린다.
 export default function Sudoku() {
-  const [seed, setSeed] = useState<string | null>(null); // 날짜는 브라우저에서 정한다
+  return useIsClient() ? <SudokuGame /> : <Preparing />;
+}
+
+function SudokuGame() {
+  const [seed, setSeed] = useState<string>(todayKey); // 날짜는 브라우저 시간 기준
   const [practice, setPractice] = useState(false);
   const [difficulty, setDifficulty] = useState<Difficulty>("easy");
   const [board, setBoard] = useState<number[]>([]);
@@ -53,18 +68,19 @@ export default function Sudoku() {
   const [noteMode, setNoteMode] = useState(false);
   const [elapsed, setElapsed] = useState(0);
   const [done, setDone] = useState(false);
-  const [top, setTop] = useState<ScoreEntry[]>([]);
   const gridRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => setSeed(todayKey()), []);
 
   const game = useMemo(() => (seed ? generatePuzzle(seed, difficulty) : null), [seed, difficulty]);
   const storageKey = seed ? `sudoku:${seed}:${difficulty}` : "";
   const boardKey = `sudoku-${difficulty}-leaderboard`;
+  const top = useTopScores(boardKey);
 
   // 퍼즐이 바뀌면 저장된 진행 상황을 불러오거나 새로 시작한다.
-  useEffect(() => {
-    if (!game) return;
+  // (렌더 중에 이전 퍼즐과 비교해 상태를 맞추는 React 권장 방식. 이펙트로 하면 한 번 더 그린다.)
+  const puzzleId = `${storageKey}|${practice}`;
+  const [loadedId, setLoadedId] = useState<string | null>(null);
+  if (game && loadedId !== puzzleId) {
+    setLoadedId(puzzleId);
     const saved = practice ? null : load(storageKey);
     if (saved && saved.board?.length === 81) {
       setBoard(saved.board);
@@ -78,8 +94,7 @@ export default function Sudoku() {
       setDone(false);
     }
     setSelected(null);
-    setTop(getTopScores(boardKey));
-  }, [game, storageKey, practice, boardKey]);
+  }
 
   // 타이머: 끝나지 않았고 탭이 보일 때만 흐른다.
   useEffect(() => {
@@ -130,7 +145,7 @@ export default function Sudoku() {
       if (next.every((v, i) => v === game.solution[i])) {
         setDone(true);
         setSelected(null);
-        setTop(submitScore(boardKey, elapsed, false));
+        submitScore(boardKey, elapsed, false);
       }
     },
     [game, done, selected, noteMode, board, boardKey, elapsed],
@@ -181,11 +196,7 @@ export default function Sudoku() {
 
   if (!game || board.length !== 81) {
     // 실제 퍼즐과 비슷한 높이를 미리 잡아 두어, 퍼즐이 그려질 때 아래 내용이 밀리지 않게 한다(CLS).
-    return (
-      <p className="flex min-h-[586px] items-center justify-center text-center text-sm text-muted md:min-h-[679px]">
-        퍼즐을 준비하고 있어요…
-      </p>
-    );
+    return <Preparing />;
   }
 
   const sel = selected;

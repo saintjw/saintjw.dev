@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { getTopScores, submitScore, type ScoreEntry } from "@/lib/leaderboard";
+import { submitScore, useTopScores } from "@/lib/leaderboard";
 import Leaderboard from "@/components/Leaderboard";
 import ShareButton from "@/components/ShareButton";
 
@@ -19,12 +19,11 @@ function rating(ms: number) {
 export default function ReactionTime() {
   const [phase, setPhase] = useState<Phase>("idle");
   const [resultMs, setResultMs] = useState<number | null>(null);
-  const [topScores, setTopScores] = useState<ScoreEntry[]>([]);
+  const topScores = useTopScores(LEADERBOARD_KEY);
   const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const startRef = useRef<number>(0);
 
   useEffect(() => {
-    setTopScores(getTopScores(LEADERBOARD_KEY));
     return () => {
       if (timeoutRef.current) clearTimeout(timeoutRef.current);
     };
@@ -56,7 +55,7 @@ export default function ReactionTime() {
       const elapsed = Math.round(performance.now() - startRef.current);
       setResultMs(elapsed);
       setPhase("result");
-      setTopScores(submitScore(LEADERBOARD_KEY, elapsed, false));
+      submitScore(LEADERBOARD_KEY, elapsed, false);
     }
   }
 

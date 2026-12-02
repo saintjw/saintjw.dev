@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { getTopScores, submitScore, type ScoreEntry } from "@/lib/leaderboard";
+import { submitScore, useTopScores } from "@/lib/leaderboard";
 import Leaderboard from "@/components/Leaderboard";
 import ShareButton from "@/components/ShareButton";
 
@@ -24,7 +24,7 @@ export default function SkyFighter() {
   const [phase, setPhase] = useState<Phase>("idle");
   const [score, setScore] = useState(0);
   const [lives, setLives] = useState(3);
-  const [topScores, setTopScores] = useState<ScoreEntry[]>([]);
+  const topScores = useTopScores(LEADERBOARD_KEY);
 
   const playerRef = useRef({ x: CANVAS_W / 2, y: CANVAS_H - 60 });
   const bulletsRef = useRef<Bullet[]>([]);
@@ -38,10 +38,6 @@ export default function SkyFighter() {
   const scoreRef = useRef(0);
   const livesRef = useRef(3);
   const elapsedRef = useRef(0);
-
-  useEffect(() => {
-    setTopScores(getTopScores(LEADERBOARD_KEY));
-  }, []);
 
   useEffect(() => {
     if (phase !== "playing") return;
@@ -103,7 +99,7 @@ export default function SkyFighter() {
       setScore(scoreRef.current);
       setLives(0);
       setPhase("over");
-      setTopScores(submitScore(LEADERBOARD_KEY, scoreRef.current, true));
+      submitScore(LEADERBOARD_KEY, scoreRef.current, true);
     }
 
     function loop(timestamp: number) {

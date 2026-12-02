@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Leaderboard from "@/components/Leaderboard";
 import ShareButton from "@/components/ShareButton";
-import { getTopScores, submitScore, type ScoreEntry } from "@/lib/leaderboard";
+import { submitScore, useTopScores } from "@/lib/leaderboard";
 import { categories, isAccepted, normalize, toChosung, type Word } from "@/lib/chosung";
 
 // 초성 퀴즈: 한 판에 10문제. 정답 10점, 힌트를 보고 맞히면 5점.
@@ -30,10 +30,9 @@ export default function ChosungQuiz() {
   const [feedback, setFeedback] = useState<"" | "wrong" | "right" | "skip">("");
   const [results, setResults] = useState<Result[]>([]);
   const [altAnswer, setAltAnswer] = useState(""); // 출제 단어와 다르지만 인정된 답
-  const [top, setTop] = useState<ScoreEntry[]>([]);
+  const top = useTopScores(BOARD_KEY);
   const inputRef = useRef<HTMLInputElement>(null);
 
-  useEffect(() => setTop(getTopScores(BOARD_KEY)), []);
   useEffect(() => {
     if (phase === "play") inputRef.current?.focus();
   }, [phase, index]);
@@ -58,7 +57,7 @@ export default function ChosungQuiz() {
     setTimeout(() => {
       if (index + 1 >= words.length) {
         const final = all.reduce((s, r) => s + (r.correct ? (r.hinted ? 5 : 10) : 0), 0);
-        setTop(submitScore(BOARD_KEY, final, true));
+        submitScore(BOARD_KEY, final, true);
         setPhase("end");
       } else {
         setIndex((i) => i + 1);
