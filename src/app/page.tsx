@@ -94,17 +94,12 @@ export default async function Home() {
           )}
 
           <h1 className="mt-7 break-keep font-display text-[1.85rem] leading-[1.35] text-foreground sm:text-[3.2rem] sm:leading-[1.25]">
-            호기심 가득한 개인 개발자의{" "}
-            <span className="marker whitespace-nowrap">탐구 공간</span>입니다.
+            어려운 IT, 직접 해 보고
+            <br />
+            <span className="marker whitespace-nowrap">쉽게 풀어</span> 씁니다.
           </h1>
-          <p className="mt-6 text-lg text-muted sm:text-xl">
-            어려운 건 쉽게, 귀찮은 지식은 간단하게
-          </p>
-          <p className="mt-4 max-w-2xl break-keep text-[13px] leading-relaxed text-muted/90 sm:text-sm">
-            <span className="mr-1.5 font-semibold text-foreground/80">Serendipity란?</span>
-            뜻밖의 행운, 우연히 소중한 것을 발견하는 일을 말해요. 『세렌디프의 세 왕자』라는 옛이야기에서
-            나온 말로, 찾던 것 너머에서 생각지 못한 기쁨을 만나는 순간이죠. 이곳에서 그런 작은 발견을
-            만나시길 바라요.
+          <p className="mt-6 max-w-2xl break-keep text-lg text-muted sm:text-xl">
+            AI 도구로 일해 본 경험과 화제의 기술을 개발자가 아니어도 읽히게 정리해요.
           </p>
 
           <div className="mt-9 flex flex-wrap items-center gap-3">
@@ -112,13 +107,13 @@ export default async function Home() {
               href="/posts"
               className="btn-ink rounded-full bg-foreground px-6 py-3 text-sm font-semibold text-background"
             >
-              꿀팁 글모음 <span aria-hidden className="arrow">→</span>
+              탐구노트 읽기 <span aria-hidden className="arrow">→</span>
             </Link>
             <Link
               href="/games"
               className="btn-line rounded-full border border-foreground/25 px-6 py-3 text-sm font-semibold text-foreground hover:border-foreground hover:bg-accent-soft"
             >
-              게임 모음 <span aria-hidden className="arrow">→</span>
+              게임 하러 가기 <span aria-hidden className="arrow">→</span>
             </Link>
           </div>
 

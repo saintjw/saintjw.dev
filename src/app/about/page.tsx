@@ -21,7 +21,8 @@ export default function AboutPage() {
       <section className="mt-12">
         <SheetHeading color="yellow">이곳의 이름</SheetHeading>
         <p className="mt-5 text-[15px] leading-relaxed text-muted">
-          Serendipity는 우연히 소중한 것을 발견하는 일을 뜻해요. 뉴스에서 스친 낯선 IT 용어나 쓰다가 막힌
+          Serendipity는 우연히 소중한 것을 발견하는 일을 뜻해요. 『세렌디프의 세 왕자』라는 옛이야기에서
+          나온 말로, 찾던 것 너머에서 생각지 못한 기쁨을 만나는 순간을 가리키죠. 뉴스에서 스친 낯선 IT 용어나 쓰다가 막힌
           도구처럼, 궁금해서 파고들다 보면 생각지 못한 걸 알게 될 때가 많았어요. 그렇게 알게 된 것을 어렵지
           않은 말로 옮겨 두려고 이 사이트를 만들었어요.
         </p>

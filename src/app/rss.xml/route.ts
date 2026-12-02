@@ -7,7 +7,7 @@ export const dynamic = "force-static";
 
 const SITE_URL = "https://saintjw.dev";
 const SITE_TITLE = "은결의 Serendipity";
-const SITE_DESCRIPTION = "호기심 가득한 개인 개발자의 탐구 공간. 어려운 건 쉽게, 귀찮은 지식은 간단하게.";
+const SITE_DESCRIPTION = "어려운 IT를 직접 해 보고 쉽게 풀어 쓰는 개발 탐구노트. AI 도구로 일해 본 경험과 화제의 기술을 정리해요.";
 
 function escapeXml(value: string): string {
   return value
