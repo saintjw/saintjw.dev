@@ -2,11 +2,15 @@ import { usesGroups } from "@/lib/uses";
 import { pageMetadata } from "@/lib/metadata";
 import { DiaryPage, SheetHeading, type TabColor } from "@/components/Diary";
 
-export const metadata = pageMetadata(
+export const metadata = {
+  ...pageMetadata(
   "쓰는 것들",
   "글을 쓰고 이 사이트를 만드는 데 매일 쓰는 기기, 개발 도구, 서비스를 정리해 둔 목록이에요.",
   "/uses",
-);
+  ),
+  // 짧은 메모 페이지라 검색에는 내보내지 않고, 사이트 안에서만 연결한다.
+  robots: { index: false, follow: true },
+};
 
 export default function UsesPage() {
   return (

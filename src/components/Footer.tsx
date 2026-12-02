@@ -4,8 +4,6 @@ import VisitorCounter from "@/components/VisitorCounter";
 const links = [
   { href: "/about", label: "소개" },
   { href: "/projects", label: "프로젝트" },
-  { href: "/now", label: "요즘" },
-  { href: "/uses", label: "쓰는 것들" },
   { href: "/qna", label: "이야기방(Q&A)" },
   { href: "/privacy", label: "개인정보처리방침" },
 ];
@@ -30,6 +28,16 @@ export default function Footer() {
                 </Link>
               </li>
             ))}
+            <li>
+              <a
+                href="https://saintjw.tistory.com"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="marker-link transition-colors hover:text-foreground"
+              >
+                티스토리 블로그 ↗
+              </a>
+            </li>
           </ul>
         </nav>
       </div>

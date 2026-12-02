@@ -1,13 +1,6 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { RSS_ALTERNATE } from "@/lib/metadata";
-import {
-  getCategories,
-  getLatestPosts,
-  type TistoryCategory,
-  type TistoryPost,
-} from "@/lib/tistory";
-import { categoryDescriptions } from "@/lib/blogCategories";
 import { games } from "@/lib/games";
 import { getAllPosts } from "@/lib/posts";
 import { getTopic, topics } from "@/lib/topics";
@@ -37,10 +30,10 @@ const notes = [
     tilt: "-1.6deg",
   },
   {
-    href: "/now",
-    title: "요즘",
-    body: "지금 쓰고, 만들고, 준비하는 것들. 한 달에 한 번쯤 고쳐요.",
-    cta: "근황 보기",
+    href: "/qna",
+    title: "이야기방",
+    body: "로그인 없이 궁금한 걸 남기면 답을 달아 드려요.",
+    cta: "질문하기",
     bg: "var(--mint)",
     tilt: "1.2deg",
   },
@@ -53,34 +46,30 @@ const notes = [
     tilt: "-0.8deg",
   },
   {
-    href: "/uses",
-    title: "쓰는 것들",
-    body: "매일 쓰는 기기와 도구, 서비스를 모아둡니다.",
-    cta: "구경하기",
+    href: "/about",
+    title: "소개",
+    body: "누가 어떤 기준으로 이 사이트를 꾸리는지 적어 두었어요.",
+    cta: "알아보기",
     bg: "var(--pink)",
     tilt: "1.8deg",
   },
 ];
 
 export default async function Home() {
-  const [categories, posts] = await Promise.all([
-    getCategories().catch(() => [] as TistoryCategory[]),
-    getLatestPosts(5).catch(() => [] as TistoryPost[]),
-  ]);
-  const total = categories.reduce((sum, c) => sum + c.count, 0);
-  // 글이 1~2편뿐인 카테고리는 대문에서는 빼고 블로그 페이지에서만 보여준다.
-  const blogTopics = categories.filter((c) => c.count >= 5);
-  const sitePosts = getAllPosts().slice(0, 3);
+  const allPosts = getAllPosts();
+  const sitePosts = allPosts.slice(0, 3);
+  const olderPosts = allPosts.slice(3, 8);
   const latest = sitePosts[0];
+  const topicCounts = topics.map((t) => ({
+    ...t,
+    count: allPosts.filter((p) => p.topic === t.slug).length,
+  }));
 
-  const tabs = [
-    ...topics.map((t) => ({
-      href: `/posts/topic/${t.slug}`,
-      label: t.name,
-      color: t.tab as TabColor,
-    })),
-    { href: "/blog", label: "잡학사전", color: "rose" as TabColor },
-  ];
+  const tabs = topics.map((t) => ({
+    href: `/posts/topic/${t.slug}`,
+    label: t.name,
+    color: t.tab as TabColor,
+  }));
 
   return (
     <div className="mx-auto max-w-5xl px-3 pt-8 pb-24 sm:px-6 sm:pt-14 lg:pr-20">
@@ -172,85 +161,65 @@ export default async function Home() {
         </section>
       </div>
 
-      {/* 블로그 색인 + 최근 글 */}
-      {(blogTopics.length > 0 || posts.length > 0) && (
-        <section className="sheet mt-16 grid gap-12 px-5 py-10 sm:px-12 sm:py-12 lg:grid-cols-[1fr_1.15fr] lg:px-16">
-          <Tape
-            color="rose"
-            className="-top-3.5 left-1/2 -translate-x-1/2 rotate-2"
-          />
-          {blogTopics.length > 0 && (
-            <div>
-              <SheetHeading href="/blog" cta="잡학사전으로" color="rose">
-                잡학사전 색인
-              </SheetHeading>
-              <p className="mt-3 text-sm text-muted">
-                티스토리에 쓴 글{" "}
-                <span className="tabular font-semibold text-foreground">
-                  {total.toLocaleString()}
-                </span>
-                편을 주제별로 모았어요.
-              </p>
-              <ul className="mt-5">
-                {blogTopics.map((c) => (
-                  <li key={c.name}>
-                    <Link
-                      href={`/blog#${c.name}`}
-                      className="group block py-2.5"
-                    >
-                      <span className="flex items-baseline gap-2">
-                        <span className="marker-link font-semibold text-foreground">
-                          {c.name}
-                        </span>
-                        <span
-                          aria-hidden
-                          className="mx-1 flex-1 translate-y-[-0.2em] border-b-2 border-dotted border-rule"
-                        />
-                        <span className="tabular text-sm text-muted">
-                          {c.count}
-                        </span>
-                      </span>
-                      {categoryDescriptions[c.name] && (
-                        <span className="mt-0.5 block text-[13px] leading-relaxed text-muted">
-                          {categoryDescriptions[c.name]}
-                        </span>
-                      )}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          )}
+      {/* 주제별 색인 + 지난 글 */}
+      <section className="sheet mt-16 grid gap-12 px-5 py-10 sm:px-12 sm:py-12 lg:grid-cols-[1fr_1.15fr] lg:px-16">
+        <Tape
+          color="rose"
+          className="-top-3.5 left-1/2 -translate-x-1/2 rotate-2"
+        />
+        <div>
+          <SheetHeading href="/posts" cta="탐구노트로" color="rose">
+            주제별 색인
+          </SheetHeading>
+          <p className="mt-3 text-sm text-muted">
+            지금까지 쓴 글{" "}
+            <span className="tabular font-semibold text-foreground">
+              {allPosts.length.toLocaleString()}
+            </span>
+            편을 세 갈래로 나눠 두었어요.
+          </p>
+          <ul className="mt-5">
+            {topicCounts.map((t) => (
+              <li key={t.slug}>
+                <Link href={`/posts/topic/${t.slug}`} className="group block py-2.5">
+                  <span className="flex items-baseline gap-2">
+                    <span className="marker-link font-semibold text-foreground">{t.name}</span>
+                    <span
+                      aria-hidden
+                      className="mx-1 flex-1 translate-y-[-0.2em] border-b-2 border-dotted border-rule"
+                    />
+                    <span className="tabular text-sm text-muted">{t.count}</span>
+                  </span>
+                  <span className="mt-0.5 block text-[13px] leading-relaxed text-muted">
+                    {t.description}
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
 
-          {posts.length > 0 && (
-            <div>
-              <SheetHeading color="leaf">잡학사전 최근 글</SheetHeading>
-              <ul className="ruled mt-5">
-                {posts.map((p) => (
-                  <li key={p.url}>
-                    <a
-                      href={p.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="group block py-3.5"
-                    >
-                      <span className="tabular text-xs text-muted">
-                        {/^\d{4}-\d{2}-\d{2}$/.test(p.date)
-                          ? `${diaryDate(p.date).full} ${diaryDate(p.date).day}`
-                          : p.date}
-                        {p.category && <> · {p.category}</>}
-                      </span>
-                      <span className="mt-1 block text-[15px] leading-snug text-foreground">
-                        <span className="marker-link">{p.title}</span>
-                      </span>
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          )}
-        </section>
-      )}
+        {olderPosts.length > 0 && (
+          <div>
+            <SheetHeading color="leaf">조금 지난 글</SheetHeading>
+            <ul className="ruled mt-5">
+              {olderPosts.map((p) => (
+                <li key={p.slug}>
+                  <Link href={`/posts/${p.slug}`} className="group block py-3.5">
+                    <span className="tabular text-xs text-muted">
+                      {diaryDate(p.date).full} {diaryDate(p.date).day}
+                      {getTopic(p.topic) && <> · {getTopic(p.topic)?.name}</>}
+                    </span>
+                    <span className="mt-1 block text-[15px] leading-snug text-foreground">
+                      <span className="marker-link">{p.title}</span>
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+      </section>
 
       {/* 포스트잇 */}
       <section className="mt-16" aria-labelledby="notes-heading">

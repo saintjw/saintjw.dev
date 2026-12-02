@@ -6,7 +6,6 @@ import { usePathname } from "next/navigation";
 const links = [
   { href: "/", label: "홈", desktopOnly: true },
   { href: "/posts", label: "탐구노트" },
-  { href: "/blog", label: "잡학사전" },
   { href: "/games", label: "게임(프로젝트)" },
   { href: "/qna", label: "이야기방" },
 ];

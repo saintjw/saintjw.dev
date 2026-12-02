@@ -47,10 +47,15 @@ export default function AboutPage() {
             </ul>
           </li>
           <li>
-            <Link href="/blog" className="marker-link font-semibold text-foreground">
-              잡학사전
-            </Link>
-            : 티스토리 블로그에 쓴 생활 정보 글을 주제별로 모아 둔 곳이에요.
+            <a
+              href="https://saintjw.tistory.com"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="marker-link font-semibold text-foreground"
+            >
+              티스토리 블로그
+            </a>
+            : 생활 정보 글은 따로 운영하는 티스토리 블로그에 써요.
           </li>
           <li>
             <Link href="/games" className="marker-link font-semibold text-foreground">

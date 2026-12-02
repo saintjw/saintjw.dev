@@ -8,7 +8,6 @@ const BASE_URL = "https://saintjw.dev";
 const routes = [
   "",
   "/posts",
-  "/blog",
   "/games",
   "/games/tic-tac-toe",
   "/games/reaction-time",
@@ -19,8 +18,6 @@ const routes = [
   "/games/chosung-quiz",
   "/projects",
   "/qna",
-  "/now",
-  "/uses",
   "/privacy",
   "/about",
   ...topics.map((t) => `/posts/topic/${t.slug}`),

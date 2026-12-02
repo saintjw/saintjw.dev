@@ -3,11 +3,15 @@ import Giscus from "@/components/Giscus";
 import { pageMetadata } from "@/lib/metadata";
 import { DiaryPage } from "@/components/Diary";
 
-export const metadata = pageMetadata(
+export const metadata = {
+  ...pageMetadata(
   "지난 방명록",
   "GitHub 계정으로 남겨 주신 예전 방명록입니다. 새 이야기는 이야기방(Q&A)에 남겨 주세요.",
   "/guestbook",
-);
+  ),
+  // 더 이상 쓰지 않는 예전 방명록이라 검색에는 내보내지 않는다.
+  robots: { index: false, follow: true },
+};
 
 export default function GuestbookPage() {
   return (

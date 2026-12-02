@@ -7,11 +7,15 @@ import {
   type TabColor,
 } from "@/components/Diary";
 
-export const metadata = pageMetadata(
+export const metadata = {
+  ...pageMetadata(
   "요즘",
   "요즘 쓰고 있는 글, 만들고 있는 것, 준비하는 일을 적어 두는 페이지예요. 한 달에 한 번쯤 고쳐요.",
   "/now",
-);
+  ),
+  // 짧은 메모 페이지라 검색에는 내보내지 않고, 사이트 안에서만 연결한다.
+  robots: { index: false, follow: true },
+};
 
 export default function NowPage() {
   return (
